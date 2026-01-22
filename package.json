@@ -1,0 +1,20 @@
+{
+  "name": "crawler-ui",
+  "version": "1.0.0",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "dev": "node server.js",
+    "watch": "npx @tailwindcss/cli -i ./public/src/css/global.css -o ./public/dist/css/main.css --watch",
+    "build": "npx @tailwindcss/cli -i ./public/src/css/global.css -o ./public/dist/css/main.css"
+  },
+  "dependencies": {
+    "@tailwindcss/cli": "^4.1.18",
+    "axios": "^1.7.7",
+    "cheerio": "^1.0.0",
+    "csv-writer": "^1.6.0",
+    "express": "^4.19.2",
+    "socket.io": "^4.7.5",
+    "tailwindcss": "^4.1.18"
+  }
+}
