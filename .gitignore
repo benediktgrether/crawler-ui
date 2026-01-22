@@ -25,3 +25,5 @@ test/backstop_data/html_report
 .parcel-cache
 
 .vscode
+
+exports/

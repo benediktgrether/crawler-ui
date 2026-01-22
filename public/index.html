@@ -1,436 +1,467 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Crawler UI</title>
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Crawler UI</title>
 
-    <!-- Tailwind CDN -->
-    <link href="./dist/css/main.css" rel="stylesheet" />
-  </head>
+        <!-- Tailwind CDN -->
+        <link href="./dist/css/main.css" rel="stylesheet" />
+    </head>
 
-  <body class="bg-zinc-50 text-zinc-900">
-    <div class="mx-auto max-w-5xl p-6">
-      <!-- Header -->
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <h1 class="text-2xl font-semibold tracking-tight">Crawler UI</h1>
-        <span
-          class="inline-flex items-center rounded-full border border-zinc-200 bg-white px-3 py-1 text-xs text-zinc-700 shadow-sm"
-        >
-          Runs on your local Node server
-        </span>
-      </div>
-
-      <!-- Form Card -->
-      <div
-        class="mt-6 rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm"
-      >
-        <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <div>
-            <label class="mb-1 block text-xs font-medium text-zinc-600"
-              >Start URL</label
-            >
-            <input
-              id="startUrl"
-              placeholder="your url"
-              required
-              class="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm outline-none focus:border-zinc-400 focus:ring-2 focus:ring-zinc-200"
-            />
-          </div>
-
-          <div>
-            <label class="mb-1 block text-xs font-medium text-zinc-600"
-              >Search Word / Text</label
-            >
-            <input
-              id="targetWord"
-              placeholder="target word"
-              required
-              class="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm outline-none focus:border-zinc-400 focus:ring-2 focus:ring-zinc-200"
-            />
-          </div>
-
-          <div>
-            <label class="mb-1 block text-xs font-medium text-zinc-600"
-              >Delay between requests (ms)</label
-            >
-            <input
-              id="delay"
-              type="number"
-              value="150"
-              min="0"
-              class="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm outline-none focus:border-zinc-400 focus:ring-2 focus:ring-zinc-200"
-            />
-          </div>
-
-          <div>
-            <label class="mb-1 block text-xs font-medium text-zinc-600"
-              >Max retries (429)</label
-            >
-            <input
-              id="retries"
-              type="number"
-              value="2"
-              min="0"
-              class="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm outline-none focus:border-zinc-400 focus:ring-2 focus:ring-zinc-200"
-            />
-          </div>
-
-          <div>
-            <label class="mb-1 block text-xs font-medium text-zinc-600"
-              >Max pages</label
-            >
-            <input
-              id="maxPages"
-              type="number"
-              value="300"
-              min="1"
-              class="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm outline-none focus:border-zinc-400 focus:ring-2 focus:ring-zinc-200"
-            />
-          </div>
-
-          <div>
-            <label class="mb-1 block text-xs font-medium text-zinc-600"
-              >User-Agent</label
-            >
-            <input
-              id="userAgent"
-              value="Mozilla/5.0 (compatible; crawler-ui/1.0)"
-              class="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm outline-none focus:border-zinc-400 focus:ring-2 focus:ring-zinc-200"
-            />
-          </div>
-        </div>
-
-        <div class="mt-4 flex flex-wrap items-center gap-3">
-          <button
-            id="startBtn"
-            class="inline-flex items-center justify-center rounded-xl bg-zinc-900 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-zinc-300 disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            Start Crawl
-          </button>
-
-          <button
-            id="abortBtn"
-            disabled
-            class="inline-flex items-center justify-center rounded-xl bg-red-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-red-500 focus:outline-none focus:ring-2 focus:ring-red-300 disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            Abort
-          </button>
-
-          <span
-            id="status"
-            class="rounded-lg bg-zinc-100 px-3 py-2 font-mono text-xs text-zinc-700"
-          ></span>
-        </div>
-      </div>
-
-      <!-- Status Card -->
-      <div
-        class="mt-6 rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm"
-      >
-        <!-- Current (moved ABOVE) -->
-        <div class="rounded-xl border border-zinc-200 bg-zinc-50 p-3">
-          <div class="flex items-center justify-between gap-3">
-            <div class="text-xs text-zinc-500">Current</div>
-
-            <!-- Spinner -->
-            <div
-              id="spinner"
-              class="hidden h-4 w-4 animate-spin rounded-full border-2 border-zinc-300 border-t-zinc-900"
-              aria-label="Loading"
-            ></div>
-          </div>
-
-          <div
-            id="currentUrl"
-            class="mt-1 truncate font-mono text-xs text-zinc-700"
-          ></div>
-        </div>
-
-        <!-- Visited + Matches + Errors -->
-        <div class="mt-3 grid grid-cols-1 gap-3 md:grid-cols-3">
-          <div class="rounded-xl border border-zinc-200 bg-zinc-50 p-3">
-            <div class="text-xs text-zinc-500">Visited</div>
-            <div id="visited" class="text-lg font-semibold">0</div>
-          </div>
-
-          <div class="rounded-xl border border-zinc-200 bg-zinc-50 p-3">
-            <div class="text-xs text-zinc-500">Matches</div>
-            <div id="matchCount" class="text-lg font-semibold">0</div>
-          </div>
-
-          <div class="rounded-xl border border-red-200 bg-red-50 p-3">
-            <div class="text-xs text-red-600">Errors</div>
-            <div id="errorCount" class="text-lg font-semibold text-red-700">
-              0
+    <body class="bg-zinc-50 text-zinc-900">
+        <div class="mx-auto max-w-5xl p-6">
+            <!-- Header -->
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <h1 class="text-2xl font-semibold tracking-tight">
+                    Crawler UI
+                </h1>
+                <span
+                    class="inline-flex items-center rounded-full border border-zinc-200 bg-white px-3 py-1 text-xs text-zinc-700 shadow-sm"
+                >
+                    Runs on your local Node server
+                </span>
             </div>
-          </div>
+
+            <!-- Form Card -->
+            <div
+                class="mt-6 rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm"
+            >
+                <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+                    <div>
+                        <label
+                            class="mb-1 block text-xs font-medium text-zinc-600"
+                            >Start URL</label
+                        >
+                        <input
+                            id="startUrl"
+                            placeholder="your url"
+                            required
+                            class="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm outline-none focus:border-zinc-400 focus:ring-2 focus:ring-zinc-200"
+                        />
+                    </div>
+
+                    <div>
+                        <label
+                            class="mb-1 block text-xs font-medium text-zinc-600"
+                            >Search Word / Text</label
+                        >
+                        <input
+                            id="targetWord"
+                            placeholder="target word"
+                            required
+                            class="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm outline-none focus:border-zinc-400 focus:ring-2 focus:ring-zinc-200"
+                        />
+                    </div>
+
+                    <div>
+                        <label
+                            class="mb-1 block text-xs font-medium text-zinc-600"
+                            >Delay between requests (ms)</label
+                        >
+                        <input
+                            id="delay"
+                            type="number"
+                            value="150"
+                            min="0"
+                            class="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm outline-none focus:border-zinc-400 focus:ring-2 focus:ring-zinc-200"
+                        />
+                    </div>
+
+                    <div>
+                        <label
+                            class="mb-1 block text-xs font-medium text-zinc-600"
+                            >Max retries (429)</label
+                        >
+                        <input
+                            id="retries"
+                            type="number"
+                            value="2"
+                            min="0"
+                            class="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm outline-none focus:border-zinc-400 focus:ring-2 focus:ring-zinc-200"
+                        />
+                    </div>
+
+                    <div>
+                        <label
+                            class="mb-1 block text-xs font-medium text-zinc-600"
+                            >Max pages</label
+                        >
+                        <input
+                            id="maxPages"
+                            type="number"
+                            value="300"
+                            min="1"
+                            class="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm outline-none focus:border-zinc-400 focus:ring-2 focus:ring-zinc-200"
+                        />
+                    </div>
+
+                    <div>
+                        <label
+                            class="mb-1 block text-xs font-medium text-zinc-600"
+                            >User-Agent</label
+                        >
+                        <input
+                            id="userAgent"
+                            value="Mozilla/5.0 (compatible; crawler-ui/1.0)"
+                            class="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm outline-none focus:border-zinc-400 focus:ring-2 focus:ring-zinc-200"
+                        />
+                    </div>
+                </div>
+
+                <div class="mt-4 flex flex-wrap items-center gap-3">
+                    <button
+                        id="startBtn"
+                        class="inline-flex items-center justify-center rounded-xl bg-zinc-900 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-zinc-300 disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                        Start Crawl
+                    </button>
+
+                    <button
+                        id="abortBtn"
+                        disabled
+                        class="inline-flex items-center justify-center rounded-xl bg-red-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-red-500 focus:outline-none focus:ring-2 focus:ring-red-300 disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                        Abort
+                    </button>
+
+                    <span
+                        id="status"
+                        class="rounded-lg bg-zinc-100 px-3 py-2 font-mono text-xs text-zinc-700"
+                    ></span>
+                </div>
+            </div>
+
+            <!-- Status Card -->
+            <div
+                class="mt-6 rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm"
+            >
+                <!-- Current (moved ABOVE) -->
+                <div class="rounded-xl border border-zinc-200 bg-zinc-50 p-3">
+                    <div class="flex items-center justify-between gap-3">
+                        <div class="text-xs text-zinc-500">Current</div>
+
+                        <!-- Spinner -->
+                        <div
+                            id="spinner"
+                            class="hidden h-4 w-4 animate-spin rounded-full border-2 border-zinc-300 border-t-zinc-900"
+                            aria-label="Loading"
+                        ></div>
+                    </div>
+
+                    <div
+                        id="currentUrl"
+                        class="mt-1 truncate font-mono text-xs text-zinc-700"
+                    ></div>
+                </div>
+
+                <!-- Visited + Matches + Errors -->
+                <div class="mt-3 grid grid-cols-1 gap-3 md:grid-cols-3">
+                    <div
+                        class="rounded-xl border border-zinc-200 bg-zinc-50 p-3"
+                    >
+                        <div class="text-xs text-zinc-500">Visited</div>
+                        <div id="visited" class="text-lg font-semibold">0</div>
+                    </div>
+
+                    <div
+                        class="rounded-xl border border-zinc-200 bg-zinc-50 p-3"
+                    >
+                        <div class="text-xs text-zinc-500">Matches</div>
+                        <div id="matchCount" class="text-lg font-semibold">
+                            0
+                        </div>
+                    </div>
+
+                    <div class="rounded-xl border border-red-200 bg-red-50 p-3">
+                        <div class="text-xs text-red-600">Errors</div>
+                        <div
+                            id="errorCount"
+                            class="text-lg font-semibold text-red-700"
+                        >
+                            0
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    <div class="mb-2 text-sm font-semibold">Matches</div>
+                    <ul id="matches" class="space-y-1 pl-4 text-sm"></ul>
+                </div>
+            </div>
+
+            <!-- Logs Card -->
+            <div
+                class="mt-6 rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm"
+            >
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="text-sm font-semibold">Logs</div>
+                    <a
+                        id="download"
+                        href="#"
+                        class="hidden rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-800 shadow-sm hover:bg-zinc-50"
+                        >Download CSV</a
+                    >
+                </div>
+
+                <div
+                    id="logs"
+                    class="mt-3 h-64 overflow-auto rounded-xl bg-zinc-950 p-3 font-mono text-xs text-zinc-100"
+                    aria-live="polite"
+                ></div>
+            </div>
         </div>
 
-        <div class="mt-4">
-          <div class="mb-2 text-sm font-semibold">Matches</div>
-          <ul id="matches" class="space-y-1 pl-4 text-sm"></ul>
-        </div>
-      </div>
+        <script src="/socket.io/socket.io.js"></script>
+        <script>
+            const startBtn = document.getElementById('startBtn');
+            const abortBtn = document.getElementById('abortBtn');
+            const statusEl = document.getElementById('status');
 
-      <!-- Logs Card -->
-      <div
-        class="mt-6 rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm"
-      >
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div class="text-sm font-semibold">Logs</div>
-          <a
-            id="download"
-            href="#"
-            class="hidden rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-800 shadow-sm hover:bg-zinc-50"
-            >Download CSV</a
-          >
-        </div>
+            const visitedEl = document.getElementById('visited');
+            const matchCountEl = document.getElementById('matchCount');
+            const errorCountEl = document.getElementById('errorCount');
+            const currentUrlEl = document.getElementById('currentUrl');
 
-        <div
-          id="logs"
-          class="mt-3 h-64 overflow-auto rounded-xl bg-zinc-950 p-3 font-mono text-xs text-zinc-100"
-          aria-live="polite"
-        ></div>
-      </div>
-    </div>
+            const spinnerEl = document.getElementById('spinner');
+            const logsEl = document.getElementById('logs');
+            const matchesEl = document.getElementById('matches');
+            const downloadEl = document.getElementById('download');
 
-    <script src="/socket.io/socket.io.js"></script>
-    <script>
-      const startBtn = document.getElementById("startBtn");
-      const abortBtn = document.getElementById("abortBtn");
-      const statusEl = document.getElementById("status");
+            let errorCount = 0;
+            let socketRef = null;
+            let abortedByUser = false;
+            let currentJobId = null;
 
-      const visitedEl = document.getElementById("visited");
-      const matchCountEl = document.getElementById("matchCount");
-      const errorCountEl = document.getElementById("errorCount");
-      const currentUrlEl = document.getElementById("currentUrl");
-
-      const spinnerEl = document.getElementById("spinner");
-      const logsEl = document.getElementById("logs");
-      const matchesEl = document.getElementById("matches");
-      const downloadEl = document.getElementById("download");
-
-      let errorCount = 0;
-      let socketRef = null;
-      let abortedByUser = false;
-      let currentJobId = null;
-
-      function setSpinner(isOn) {
-        spinnerEl.classList.toggle("hidden", !isOn);
-      }
-
-      function log(level, message) {
-        const div = document.createElement("div");
-
-        const colorClass =
-          level === "error"
-            ? "text-red-300"
-            : level === "warn"
-              ? "text-amber-300"
-              : level === "debug"
-                ? "text-zinc-400"
-                : "text-zinc-100";
-
-        div.className = colorClass;
-        div.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
-        logsEl.appendChild(div);
-        logsEl.scrollTop = logsEl.scrollHeight;
-      }
-
-      function resetUI() {
-        errorCount = 0;
-        errorCountEl.textContent = "0";
-        visitedEl.textContent = "0";
-        matchCountEl.textContent = "0";
-        currentUrlEl.textContent = "";
-        logsEl.innerHTML = "";
-        matchesEl.innerHTML = "";
-        downloadEl.classList.add("hidden");
-        downloadEl.href = "#";
-        setSpinner(false);
-
-        abortedByUser = false;
-        currentJobId = null;
-
-        abortBtn.disabled = true;
-
-        if (socketRef) {
-          socketRef.disconnect();
-          socketRef = null;
-        }
-      }
-
-      abortBtn.addEventListener("click", async () => {
-        abortedByUser = true;
-
-        // Tell server to abort
-        if (currentJobId) {
-          try {
-            await fetch(`/api/abort/${currentJobId}`, { method: "POST" });
-          } catch (e) {
-            log("warn", "Abort request failed (server unreachable).");
-          }
-        }
-
-        // Disconnect socket + cleanup UI
-        if (socketRef) {
-          socketRef.disconnect();
-          socketRef = null;
-        }
-
-        statusEl.textContent = "aborted ⛔";
-        log("warn", "Crawl aborted by user");
-
-        setSpinner(false);
-        startBtn.disabled = false;
-        abortBtn.disabled = true;
-      });
-
-      startBtn.addEventListener("click", async () => {
-        resetUI();
-
-        startBtn.disabled = true;
-        statusEl.textContent = "starting...";
-        setSpinner(true);
-
-        const payload = {
-          startUrl: document.getElementById("startUrl").value.trim(),
-          targetWord: document.getElementById("targetWord").value,
-          delayBetweenRequests: Number(document.getElementById("delay").value),
-          maxRetries: Number(document.getElementById("retries").value),
-          maxPages: Number(document.getElementById("maxPages").value),
-          sameOriginOnly: true,
-          userAgent: document.getElementById("userAgent").value.trim(),
-        };
-
-        try {
-          const res = await fetch("/api/start", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload),
-          });
-
-          if (!res.ok) {
-            const err = await res.json().catch(() => ({}));
-            throw new Error(err.error || "Failed to start job");
-          }
-
-          const { jobId } = await res.json();
-          currentJobId = jobId;
-
-          statusEl.textContent = `jobId: ${jobId}`;
-          log("info", `Job started: ${jobId}`);
-
-          abortBtn.disabled = false;
-          abortedByUser = false;
-
-          const socket = io();
-          socketRef = socket;
-          socket.emit("join", { jobId });
-
-          socket.on("progress", (p) => {
-            if (abortedByUser) return;
-
-            visitedEl.textContent = String(p.visitedCount);
-            matchCountEl.textContent = String(p.matchCount);
-            currentUrlEl.textContent = p.currentUrl || "";
-            setSpinner(true);
-          });
-
-          socket.on("match", ({ url }) => {
-            if (abortedByUser) return;
-
-            const li = document.createElement("li");
-            const a = document.createElement("a");
-            a.href = url;
-            a.target = "_blank";
-            a.rel = "noopener";
-            a.className =
-              "text-zinc-900 underline underline-offset-4 hover:text-zinc-700";
-            a.textContent = url;
-            li.appendChild(a);
-            matchesEl.appendChild(li);
-          });
-
-          socket.on("log", ({ level, message }) => {
-            if (abortedByUser) return;
-
-            log(level || "info", message);
-
-            const msg = String(message || "");
-            if (
-              level === "warn" &&
-              (msg.startsWith("Failed to fetch") ||
-                msg.startsWith("Failed to access"))
-            ) {
-              errorCount++;
-              errorCountEl.textContent = String(errorCount);
-            }
-          });
-
-          socket.on("aborted", () => {
-            if (abortedByUser) return;
-
-            statusEl.textContent = "aborted ⛔";
-            log("warn", "Crawl aborted (server).");
-
-            setSpinner(false);
-            startBtn.disabled = false;
-            abortBtn.disabled = true;
-
-            socket.disconnect();
-            socketRef = null;
-          });
-
-          socket.on("done", ({ visitedCount, matchCount, downloadCsv }) => {
-            if (abortedByUser) return;
-
-            log(
-              "info",
-              `Done. Visited: ${visitedCount}, Matches: ${matchCount}`,
-            );
-            statusEl.textContent = "done ✅";
-
-            startBtn.disabled = false;
-            abortBtn.disabled = true;
-            setSpinner(false);
-
-            if (downloadCsv) {
-              downloadEl.href = downloadCsv;
-              downloadEl.classList.remove("hidden");
+            function setSpinner(isOn) {
+                spinnerEl.classList.toggle('hidden', !isOn);
             }
 
-            socket.disconnect();
-            socketRef = null;
-          });
+            function log(level, message) {
+                const div = document.createElement('div');
 
-          socket.on("error", (e) => {
-            if (abortedByUser) return;
+                const colorClass =
+                    level === 'error'
+                        ? 'text-red-300'
+                        : level === 'warn'
+                          ? 'text-amber-300'
+                          : level === 'debug'
+                            ? 'text-zinc-400'
+                            : 'text-zinc-100';
 
-            errorCount++;
-            errorCountEl.textContent = String(errorCount);
+                div.className = colorClass;
+                div.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+                logsEl.appendChild(div);
+                logsEl.scrollTop = logsEl.scrollHeight;
+            }
 
-            const msg = e?.message || "Unknown error";
-            log("error", msg);
-            statusEl.textContent = "error ❌";
+            function resetUI() {
+                errorCount = 0;
+                errorCountEl.textContent = '0';
+                visitedEl.textContent = '0';
+                matchCountEl.textContent = '0';
+                currentUrlEl.textContent = '';
+                logsEl.innerHTML = '';
+                matchesEl.innerHTML = '';
+                downloadEl.classList.add('hidden');
+                downloadEl.href = '#';
+                setSpinner(false);
 
-            setSpinner(false);
-            startBtn.disabled = false;
-            abortBtn.disabled = true;
+                abortedByUser = false;
+                currentJobId = null;
 
-            socket.disconnect();
-            socketRef = null;
-          });
-        } catch (e) {
-          log("error", e.message);
-          statusEl.textContent = "failed ❌";
-          setSpinner(false);
+                abortBtn.disabled = true;
 
-          startBtn.disabled = false;
-          abortBtn.disabled = true;
-        }
-      });
-    </script>
-  </body>
+                if (socketRef) {
+                    socketRef.disconnect();
+                    socketRef = null;
+                }
+            }
+
+            abortBtn.addEventListener('click', async () => {
+                abortedByUser = true;
+
+                // Tell server to abort
+                if (currentJobId) {
+                    try {
+                        await fetch(`/api/abort/${currentJobId}`, {
+                            method: 'POST',
+                        });
+                    } catch (e) {
+                        log(
+                            'warn',
+                            'Abort request failed (server unreachable).'
+                        );
+                    }
+                }
+
+                // Disconnect socket + cleanup UI
+                if (socketRef) {
+                    socketRef.disconnect();
+                    socketRef = null;
+                }
+
+                statusEl.textContent = 'aborted ⛔';
+                log('warn', 'Crawl aborted by user');
+
+                setSpinner(false);
+                startBtn.disabled = false;
+                abortBtn.disabled = true;
+            });
+
+            startBtn.addEventListener('click', async () => {
+                resetUI();
+
+                startBtn.disabled = true;
+                statusEl.textContent = 'starting...';
+                setSpinner(true);
+
+                const payload = {
+                    startUrl: document.getElementById('startUrl').value.trim(),
+                    targetWord: document.getElementById('targetWord').value,
+                    delayBetweenRequests: Number(
+                        document.getElementById('delay').value
+                    ),
+                    maxRetries: Number(
+                        document.getElementById('retries').value
+                    ),
+                    maxPages: Number(document.getElementById('maxPages').value),
+                    sameOriginOnly: true,
+                    userAgent: document
+                        .getElementById('userAgent')
+                        .value.trim(),
+                };
+
+                try {
+                    const res = await fetch('/api/start', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload),
+                    });
+
+                    if (!res.ok) {
+                        const err = await res.json().catch(() => ({}));
+                        throw new Error(err.error || 'Failed to start job');
+                    }
+
+                    const { jobId } = await res.json();
+                    currentJobId = jobId;
+
+                    statusEl.textContent = `jobId: ${jobId}`;
+                    log('info', `Job started: ${jobId}`);
+
+                    abortBtn.disabled = false;
+                    abortedByUser = false;
+
+                    const socket = io();
+                    socketRef = socket;
+                    socket.emit('join', { jobId });
+
+                    socket.on('progress', (p) => {
+                        if (abortedByUser) return;
+
+                        visitedEl.textContent = String(p.visitedCount);
+                        matchCountEl.textContent = String(p.matchCount);
+                        currentUrlEl.textContent = p.currentUrl || '';
+                        setSpinner(true);
+                    });
+
+                    socket.on('match', ({ url }) => {
+                        if (abortedByUser) return;
+
+                        const li = document.createElement('li');
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.target = '_blank';
+                        a.rel = 'noopener';
+                        a.className =
+                            'text-zinc-900 underline underline-offset-4 hover:text-zinc-700';
+                        a.textContent = url;
+                        li.appendChild(a);
+                        matchesEl.appendChild(li);
+                    });
+
+                    socket.on('log', ({ level, message }) => {
+                        if (abortedByUser) return;
+
+                        log(level || 'info', message);
+
+                        const msg = String(message || '');
+                        if (
+                            level === 'warn' &&
+                            (msg.startsWith('Failed to fetch') ||
+                                msg.startsWith('Failed to access'))
+                        ) {
+                            errorCount++;
+                            errorCountEl.textContent = String(errorCount);
+                        }
+                    });
+
+                    socket.on('aborted', () => {
+                        if (abortedByUser) return;
+
+                        statusEl.textContent = 'aborted ⛔';
+                        log('warn', 'Crawl aborted (server).');
+
+                        setSpinner(false);
+                        startBtn.disabled = false;
+                        abortBtn.disabled = true;
+
+                        socket.disconnect();
+                        socketRef = null;
+                    });
+
+                    socket.on(
+                        'done',
+                        ({ visitedCount, matchCount, downloadCsv }) => {
+                            if (abortedByUser) return;
+
+                            log(
+                                'info',
+                                `Done. Visited: ${visitedCount}, Matches: ${matchCount}`
+                            );
+                            statusEl.textContent = 'done ✅';
+
+                            startBtn.disabled = false;
+                            abortBtn.disabled = true;
+                            setSpinner(false);
+
+                            if (downloadCsv) {
+                                downloadEl.href = downloadCsv;
+                                downloadEl.classList.remove('hidden');
+                            }
+
+                            socket.disconnect();
+                            socketRef = null;
+                        }
+                    );
+
+                    socket.on('error', (e) => {
+                        if (abortedByUser) return;
+
+                        errorCount++;
+                        errorCountEl.textContent = String(errorCount);
+
+                        const msg = e?.message || 'Unknown error';
+                        log('error', msg);
+                        statusEl.textContent = 'error ❌';
+
+                        setSpinner(false);
+                        startBtn.disabled = false;
+                        abortBtn.disabled = true;
+
+                        socket.disconnect();
+                        socketRef = null;
+                    });
+                } catch (e) {
+                    log('error', e.message);
+                    statusEl.textContent = 'failed ❌';
+                    setSpinner(false);
+
+                    startBtn.disabled = false;
+                    abortBtn.disabled = true;
+                }
+            });
+        </script>
+    </body>
 </html>
